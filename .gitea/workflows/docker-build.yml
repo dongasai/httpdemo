@@ -1,0 +1,61 @@
+name: Docker 构建推送
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  REGISTRY: 192.168.4.101:32127          # Registry 地址
+  IMAGE_NAME: ${{ gitea.repository }}    # 镜像名称（仓库名）
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 检出代码
+      - name: 检出代码
+        uses: http://192.168.4.101:32127/github/actions_checkout@v4
+
+      # 2. 登录 Registry（PR 不推送，无需登录）
+      - name: 登录 Registry
+        if: gitea.event_name != 'pull_request'
+        uses: http://192.168.4.101:32127/github/docker_login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ gitea.actor }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      # 3. 设置构建信息（Shell 命令在步骤中执行）
+      - name: 设置构建信息
+        id: build-info
+        run: |
+          echo "build-time=$(date '+%Y-%m-%d %H:%M:%S %Z')" >> "$GITEA_OUTPUT"
+          echo "build-sha-short=${{ gitea.sha }}" >> "$GITEA_OUTPUT"
+
+      # 4. 构建并推送镜像
+      - name: 构建并推送
+        uses: http://192.168.4.101:32127/github/docker_build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: ${{ gitea.event_name != 'pull_request' }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ steps.build-info.outputs.build-sha-short }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ gitea.ref_name }}
+          build-args: |
+            BUILD_TIME=${{ steps.build-info.outputs.build-time }}
+            BUILD_BRANCH=${{ gitea.ref_name }}
+            BUILD_COMMIT=${{ gitea.sha }}
+            BUILD_RUNNER=${{ gitea.runner_name || 'default' }}
+
+      # 5. 输出构建结果
+      - name: 输出镜像信息
+        if: gitea.event_name != 'pull_request'
+        run: |
+          echo "✅ 镜像构建完成"
+          echo "📦 镜像地址: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          echo "🏷️  标签: latest, sha-${{ steps.build-info.outputs.build-sha-short }}, ${{ gitea.ref_name }}"
+          echo "⏰  构建时间: ${{ steps.build-info.outputs.build-time }}"
