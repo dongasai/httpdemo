@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel HTTP 测试系统
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+一个基于 Laravel 13.8 / PHP 8.3+ 的 HTTP 请求代理与测试系统。
 
-## About Laravel
+> 本项目为传统后端渲染项目（Blade 模板由后端渲染），样式使用手写原生 CSS，所有静态资源本地自托管，不使用 CDN，不依赖 Vite / npm 构建步骤。
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 关于 Laravel
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Laravel 是一个具有优雅语法表现的 Web 应用框架。我们相信开发过程必须是一种愉快且富有创造性的体验才能真正实现价值。Laravel 通过简化许多 Web 项目中常用的任务来减轻开发负担，例如：
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [简洁、快速的路由引擎](https://laravel.com/docs/routing)。
+- [强大的依赖注入容器](https://laravel.com/docs/container)。
+- 多种后端支持 [session](https://laravel.com/docs/session) 和 [cache](https://laravel.com/docs/cache) 存储。
+- 直观、表达力强的 [数据库 ORM](https://laravel.com/docs/eloquent)。
+- 数据库无关的 [数据库迁移系统](https://laravel.com/docs/migrations)。
+- [强大的后台任务处理](https://laravel.com/docs/queues)。
+- [实时事件广播](https://laravel.com/docs/broadcasting)。
 
-## Learning Laravel
+Laravel 易于上手、功能强大，为大型、健壮的应用程序提供了所需的工具。
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## HTTP 测试系统
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+本项目包含一个全面的 HTTP 请求代理和测试系统，功能特性包括：
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 核心功能
+- **请求记录**：向任何目标 URL 发送 HTTP 请求，完整记录所有参数
+- **完整日志**：记录请求头、Query 参数、POST 数据和上传文件
+- **JSON 支持**：自动解析和格式化 JSON 请求/响应
+- **文件管理**：文件按日期存储在 `storage/app/http_files/{日期}/`
+- **请求历史**：从数据库查询历史请求，支持筛选和分页
+- **性能追踪**：毫秒级响应时间测量
 
-## Agentic Development
+### API 接口
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**基础 URL**: `http://httpdemo.l4107.xiaobei.fun/api`
+
+| 方法 | 接口 | 描述 |
+|------|------|------|
+| POST | `/proxy` | 代理 HTTP 请求到目标 URL |
+| GET | `/requests` | 列出所有请求记录（分页） |
+| GET | `/requests/{id}` | 获取特定请求详情 |
+| DELETE | `/requests/{id}` | 删除请求记录 |
+
+### 快速示例
 
 ```bash
-composer require laravel/boost --dev
+# 通过代理发送 GET 请求
+curl -X POST "http://httpdemo.l4107.xiaobei.fun/api/proxy" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://httpbin.org/get","method":"GET"}'
 
-php artisan boost:install
+# 查询请求历史
+curl -X GET "http://httpdemo.l4107.xiaobei.fun/api/requests"
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 详细文档
 
-## Contributing
+完整使用说明请查看 [docs/HTTP测试系统使用文档.md](docs/HTTP测试系统使用文档.md)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 数据存储
 
-## Code of Conduct
+- **数据库**：SQLite，包含 7 个表用于完整的请求日志记录
+- **文件**：上传文件按日期存储，使用 UUID 命名
+- **配置**：`config/http_proxy.php` 配置超时和大小限制
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 许可证
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+本项目为开源软件，基于 [MIT license](https://opensource.org/licenses/MIT) 发布。

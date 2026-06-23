@@ -48,7 +48,8 @@ RUN docker-php-ext-install \
     zip \
     sockets \
     zip \
-    intl
+    intl \
+    opcache
 
 # 直接插入 PHP 配置（Docker 环境专用配置）
 RUN echo "📝 写入 PHP 自定义配置..." && \
@@ -75,6 +76,14 @@ RUN echo "📝 写入 PHP 自定义配置..." && \
     echo "; File upload settings" >> /usr/local/etc/php/conf.d/custom.ini && \
     echo "upload_max_filesize = 64M" >> /usr/local/etc/php/conf.d/custom.ini && \
     echo "post_max_size = 64M" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "; OPcache configuration for production" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "opcache.enable = 1" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "opcache.memory_consumption = 128" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "opcache.interned_strings_buffer = 8" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "opcache.max_accelerated_files = 4000" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "opcache.revalidate_freq = 60" >> /usr/local/etc/php/conf.d/custom.ini && \
+    echo "opcache.fast_shutdown = 1" >> /usr/local/etc/php/conf.d/custom.ini && \
     echo "" >> /usr/local/etc/php/conf.d/custom.ini && \
     echo "; Other recommended settings" >> /usr/local/etc/php/conf.d/custom.ini && \
     echo "date.timezone = \"Asia/Shanghai\"" >> /usr/local/etc/php/conf.d/custom.ini && \

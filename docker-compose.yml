@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # Laravel HTTP Demo 应用服务
+  web:
+    # 镜像名称（构建后的镜像会使用此名称）
+    image: laravel-httpdemo:latest
+
+    # 构建配置
+    build:
+      context: .              # 使用当前目录作为构建上下文
+      dockerfile: Dockerfile  # 使用项目根目录的 Dockerfile
+
+    # 容器名称（便于识别和管理）
+    container_name: laravel-httpdemo-dev
+
+    # 端口映射：主机端口:容器端口
+    # 端口可通过环境变量 WEB_PORT 指定，默认 8080
+    # 启动方式：docker-compose up -d 或 WEB_PORT=9000 docker-compose up -d
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+    # Volume 挂载：移除（测试模式，不持久化数据）
+    # volumes:
+
+    # 环境变量配置
+    environment:
+      # 应用基础配置
+      - APP_NAME=Laravel HTTP Demo
+      - APP_ENV=local                      # 开发环境
+      - APP_DEBUG=true                     # 启用调试模式
+      - APP_URL=http://localhost:${WEB_PORT:-8080}  # 应用访问地址（跟随 WEB_PORT 变化）
+
+      # 数据库配置（SQLite）
+      - DB_CONNECTION=sqlite
+      - DB_DATABASE=/var/www/html/database/database.sqlite
+
+      # 应用密钥（已生成）
+      # 注意：生产环境请使用环境变量或 secrets 管理
+      - APP_KEY=base64:S39AHTQwd5jD/QBoaRP1HOTcI128IVtIVR0Yp5XnF+A=
+
+      # 会话、缓存、队列驱动配置
+      - SESSION_DRIVER=database            # 会话存储使用数据库
+      - CACHE_STORE=database               # 缓存存储使用数据库
+      - QUEUE_CONNECTION=database          # 队列连接使用数据库
+
+      # 日志配置
+      - LOG_CHANNEL=stack                  # 日志通道（多通道堆叠）
+      - LOG_LEVEL=debug                    # 日志级别（开发环境使用 debug）
+
+    # 健康检查配置
+    # 确保容器正常运行，失败时自动重启
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]  # 使用 curl 检查 HTTP 服务
+      interval: 30s                        # 每 30 秒检查一次
+      timeout: 10s                         # 单次检查超时时间 10 秒
+      retries: 3                           # 连续失败 3 次后判定为不健康
+      start_period: 40s                    # 容器启动后 40 秒开始健康检查
+
+    # 重启策略
+    # unless-stopped：除非手动停止，否则总是重启
+    restart: unless-stopped
+
+    # 网络配置
+    networks:
+      - laravel-network
+
+# 网络定义
+networks:
+  laravel-network:
+    driver: bridge                         # 使用 bridge 驱动（默认网络类型）
+
+# 使用说明：
+# 1. 启动服务：docker-compose up -d
+# 2. 查看日志：docker-compose logs -f web
+# 3. 生成 APP_KEY：docker-compose exec web php artisan key:generate
+# 4. 运行迁移：docker-compose exec web php artisan migrate
+# 5. 初始化项目：docker-compose exec web composer run setup
+# 6. 停止服务：docker-compose down
+# 7. 重启服务：docker-compose restart
+# 8. 进入容器：docker-compose exec web bash
+#
+# 注意事项：
+# - Volume 挂载使用相对路径，确保在项目根目录运行 docker-compose 命令
+# - 首次启动需要生成 APP_KEY 并运行数据库迁移
+# - SQLite 数据库文件需要预先存在或通过迁移创建
+# - healthcheck 使用 curl 命令（Dockerfile 中已安装）
+# - 生产环境请修改 APP_ENV=production、APP_DEBUG=false、LOG_LEVEL=error
