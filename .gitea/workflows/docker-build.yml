@@ -45,9 +45,10 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ steps.build-info.outputs.build-sha-short }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ gitea.ref_name }}
-          # ✅ 缓存配置：从当前分支标签拉取缓存，推送完整缓存到 buildcache
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ gitea.ref_name }}
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache,mode=max
+          # ✅ 缓存配置：分支独立缓存（buildcache-{分支名}）
+          # master分支：buildcache-master，feature分支：buildcache-feature-xxx
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-${{ gitea.ref_name }}
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-${{ gitea.ref_name }},mode=max
           build-args: |
             BUILD_TIME=${{ steps.build-info.outputs.build-time }}
             BUILD_BRANCH=${{ gitea.ref_name }}
