@@ -279,7 +279,7 @@ class HttpRequestController extends Controller
             RequestQueryParam::create([
                 'http_request_id' => $httpRequest->id,
                 'key' => $key,
-                'value' => is_array($value) ? json_encode($value) : $value,
+                'value' => is_array($value) ? json_encode($value) : ($value ?? ''),
             ]);
         }
 
@@ -301,7 +301,7 @@ class HttpRequestController extends Controller
                 RequestPostData::create([
                     'http_request_id' => $httpRequest->id,
                     'key' => $key,
-                    'value' => is_array($value) ? json_encode($value) : $value,
+                    'value' => is_array($value) ? json_encode($value) : ($value ?? ''),
                     'is_json' => false,
                 ]);
             }
