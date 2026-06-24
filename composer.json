@@ -45,7 +45,7 @@
             "@php -r \"is_dir('bootstrap/cache') || mkdir('bootstrap/cache', 0755, true);\"",
             "@php artisan key:generate",
             "@php artisan storage:link",
-            "@php artisan migrate --force"
+            "@php artisan migrate"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
