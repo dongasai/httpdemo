@@ -33,7 +33,7 @@ services:
 
       # 数据库配置（SQLite）
       - DB_CONNECTION=sqlite
-      - DB_DATABASE=/var/www/html/database/database.sqlite
+      - DB_DATABASE=/var/www/html/storage/database/database.sqlite
 
       # 应用密钥（已生成）
       # 注意：生产环境请使用环境变量或 secrets 管理

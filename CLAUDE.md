@@ -120,7 +120,7 @@ The application bootstrap is configured in `bootstrap/app.php`, which:
 - Sets JSON rendering for API requests (`api/*` routes)
 
 ### Default Database
-- Uses SQLite by default (`database/database.sqlite`)
+- Uses SQLite by default (`storage/database/database.sqlite`)
 - Test environment uses in-memory SQLite (`:memory:`)
 - **10 migrations total**:
   - 3 default: users, cache, jobs tables

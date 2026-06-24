@@ -197,7 +197,7 @@ opcache.enable_cli = 1           # CLI 模式也启用（测试友好）
 
 # 生产环境恢复 Volume
 volumes:
-  - ./database/database.sqlite:/var/www/html/database/database.sqlite
+  - ./storage/database/database.sqlite:/var/www/html/storage/database/database.sqlite
   - ./storage:/var/www/html/storage
   - ./bootstrap/cache:/var/www/html/bootstrap/cache
 
