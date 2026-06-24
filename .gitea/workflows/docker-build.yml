@@ -46,6 +46,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ steps.build-info.outputs.build-sha-short }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ gitea.ref_name }}
           # ✅ 缓存配置：Registry 缓存（分支独立 buildcache 标签，默认 mode=min）
+          # cache-from 双镜像,多源 cache-from,增加缓存命中,基础在后
           cache-from: |
             type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-${{ gitea.ref_name }}
             type=registry,ref=docker.io/library/php:8.4-apache          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-${{ gitea.ref_name }},mode=max
