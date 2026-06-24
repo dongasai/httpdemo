@@ -18,18 +18,7 @@ jobs:
       - name: 检出代码
         uses: http://192.168.4.101:32127/github/actions_checkout@v4
 
-      # 2. 设置 Docker Buildx（启用 BuildKit + Docker Hub 镜像加速）
-      - name: 设置 Docker Buildx
-        uses: http://192.168.4.101:32127/github/docker_setup-buildx-action@v3
-        with:
-          # 配置 BuildKit 使用国内镜像加速器
-          buildkitd-config: |
-            [registry."docker.io"]
-              mirrors = ["https://docker.mirrors.ustc.edu.cn"]
-            [registry."registry-1.docker.io"]
-              mirrors = ["https://docker.mirrors.ustc.edu.cn"]
-
-      # 3. 登录 Registry（PR 不推送，无需登录）
+      # 2. 登录 Registry（PR 不推送，无需登录）
       - name: 登录 Registry
         if: gitea.event_name != 'pull_request'
         uses: http://192.168.4.101:32127/github/docker_login-action@v3
@@ -38,14 +27,14 @@ jobs:
           username: ${{ gitea.actor }}
           password: ${{ secrets.REGISTRY_TOKEN }}
 
-      # 4. 设置构建信息（Shell 命令在步骤中执行）
+      # 3. 设置构建信息（Shell 命令在步骤中执行）
       - name: 设置构建信息
         id: build-info
         run: |
           echo "build-time=$(date '+%Y-%m-%d %H:%M:%S %Z')" >> "$GITEA_OUTPUT"
           echo "build-sha-short=${{ gitea.sha }}" >> "$GITEA_OUTPUT"
 
-      # 5. 构建并推送镜像（启用缓存加速）
+      # 4. 构建并推送镜像（使用宿主机 BuildKit + 自动继承镜像加速配置）
       - name: 构建并推送
         uses: http://192.168.4.101:32127/github/docker_build-push-action@v5
         with:
@@ -65,7 +54,7 @@ jobs:
             BUILD_COMMIT=${{ gitea.sha }}
             BUILD_RUNNER=${{ gitea.runner_name || 'default' }}
 
-      # 6. 输出构建结果
+      # 5. 输出构建结果
       - name: 输出镜像信息
         if: gitea.event_name != 'pull_request'
         run: |
