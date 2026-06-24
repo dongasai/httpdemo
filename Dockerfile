@@ -1,11 +1,6 @@
 # MCP Tools 开发容器 - 基于 Apache + PHP 8.4
 FROM php:8.4-apache
 
-# 接收 Gitea Actions 传递的构建参数
-ARG BUILD_TIME
-ARG BUILD_BRANCH
-ARG BUILD_COMMIT
-ARG BUILD_RUNNER
 
 # 设置工作目录
 WORKDIR /var/www/html
@@ -78,6 +73,12 @@ RUN mkdir -p /var/www/html/storage/logs /var/www/html/storage/framework/cache \
     chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
     
+# 接收 Gitea Actions 传递的构建参数
+ARG BUILD_TIME
+ARG BUILD_BRANCH
+ARG BUILD_COMMIT
+ARG BUILD_RUNNER
+
 # 存储构建信息到镜像标签（可追溯来源）
 # 注意：容器以 root 启动 Apache，但 PHP 代码由 www-data 用户执行
 LABEL build.time="${BUILD_TIME}" \
