@@ -18,9 +18,16 @@ jobs:
       - name: 检出代码
         uses: http://192.168.4.101:32127/github/actions_checkout@v4
 
-      # 2. 设置 Docker Buildx（启用 BuildKit + 高级缓存支持）
+      # 2. 设置 Docker Buildx（启用 BuildKit + Docker Hub 镜像加速）
       - name: 设置 Docker Buildx
         uses: http://192.168.4.101:32127/github/docker_setup-buildx-action@v3
+        with:
+          # 配置 BuildKit 使用国内镜像加速器
+          buildkitd-config: |
+            [registry."docker.io"]
+              mirrors = ["https://docker.mirrors.ustc.edu.cn"]
+            [registry."registry-1.docker.io"]
+              mirrors = ["https://docker.mirrors.ustc.edu.cn"]
 
       # 3. 登录 Registry（PR 不推送，无需登录）
       - name: 登录 Registry
