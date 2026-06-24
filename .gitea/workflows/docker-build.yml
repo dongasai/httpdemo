@@ -45,10 +45,11 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ steps.build-info.outputs.build-sha-short }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ gitea.ref_name }}
-          # ✅ 缓存配置：分支独立缓存（buildcache-{分支名}）
-          # master分支：buildcache-master，feature分支：buildcache-feature-xxx
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-${{ gitea.ref_name }}
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache-${{ gitea.ref_name }},mode=max
+          # ✅ 缓存配置：使用 inline 缓存（嵌入镜像），不依赖 Registry 特殊支持
+          # 从 master 分支镜像拉取缓存（inline 缓存已嵌入镜像层）
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ gitea.ref_name }}
+          # 导出缓存嵌入镜像（不需要单独的 buildcache 标签）
+          cache-to: type=inline
           build-args: |
             BUILD_TIME=${{ steps.build-info.outputs.build-time }}
             BUILD_BRANCH=${{ gitea.ref_name }}
