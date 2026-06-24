@@ -97,37 +97,15 @@ RUN a2enmod rewrite headers
 # 安装 Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# 配置 Apache 使用 php 用户运行
+# 配置 Apache VirtualHost
 RUN echo '<VirtualHost *:80>\n\
     DocumentRoot /var/www/html/public\n\
     <Directory /var/www/html/public>\n\
         AllowOverride All\n\
         Require all granted\n\
     </Directory>\n\
-</VirtualHost>' > /etc/apache2/sites-available/000-default.conf && \
-    sed -i 's/\${APACHE_RUN_USER:=www-data}/\${APACHE_RUN_USER:=php}/g' /etc/apache2/envvars && \
-    sed -i 's/\${APACHE_RUN_GROUP:=www-data}/\${APACHE_RUN_GROUP:=php}/g' /etc/apache2/envvars
+</VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 
-#创建 php 用户和用户组
-RUN echo "📝 创建 php 用户..." && \
-    groupadd -r -g 1000 php && \
-    useradd -r -u 1000 -g php -s /bin/bash -d /home/php php && \
-    mkdir -p /home/php && \
-    chown -R php:php /home/php && \
-    echo "✅ php 用户创建完成 (UID:1000, 主目录:/home/php)"
-# php用户,增加apt 权限
-RUN echo "🔧 安装 sudo 并为 php 用户增加 apt 权限..." && \
-    apt-get update && \
-    apt-get install -y sudo && \
-    echo "php ALL=(ALL) NOPASSWD: /usr/bin/apt-get, /usr/bin/apt, /usr/bin/dpkg" >> /etc/sudoers && \
-    echo "✅ php 用户 apt 权限配置完成"
-
-
-# php用户 运行php
-# 确保 php 用户有访问必要目录的权限
-RUN usermod -a -G www-data php && \
-    mkdir -p /var/www/html/storage /var/www/html/storage/logs /var/www/html/storage/framework/cache /var/www/html/storage/framework/sessions /var/www/html/storage/framework/testing /var/www/html/storage/framework/views /var/www/html/bootstrap/cache && \
-    chown -R php:php /var/www/html/storage /var/www/html/bootstrap/cache
 
 
 # 安装 Node.js 和 npm（使用 Debian 官方包）
@@ -143,12 +121,16 @@ COPY composer.json composer.lock ./
 # 安装 PHP 依赖（只有 composer.json/lock 变化时才会重新执行）
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
 
-# 复制项目代码
-COPY --chown=php:php . /var/www/html
+# 复制项目代码（root 启动 Apache，www-data 处理 PHP）
+COPY --chown=www-data:www-data . /var/www/html
 
-USER php
+# 确保 www-data 用户有访问必要目录的权限
+RUN mkdir -p /var/www/html/storage /var/www/html/storage/logs /var/www/html/storage/framework/cache /var/www/html/storage/framework/sessions /var/www/html/storage/framework/testing /var/www/html/storage/framework/views /var/www/html/bootstrap/cache && \
+    chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+    
 # 存储构建信息到镜像标签（可追溯来源）
+# 注意：容器以 root 启动 Apache，但 PHP 代码由 www-data 用户执行
 LABEL build.time="${BUILD_TIME}" \
       build.branch="${BUILD_BRANCH}" \
       build.commit="${BUILD_COMMIT}" \
