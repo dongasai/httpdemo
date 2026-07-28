@@ -15,6 +15,11 @@ Route::prefix('request_logs')->name('request_logs.')->group(function () {
     Route::delete('/{id}', [HttpRequestController::class, 'destroy'])->name('destroy');
 });
 
+// Debug页面
+Route::get('/debug/server', function () {
+    dump($_SERVER);
+});
+
 // Catch-all路由：接受任何path的HTTP请求并记录（排除home和request_logs）
 Route::any('{path}', [HttpRequestController::class, 'catch'])
     ->where('path', '^(?!request_logs).*$')

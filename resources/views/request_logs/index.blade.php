@@ -63,9 +63,13 @@
                     <label>请求path</label>
                     <input type="text" name="path" value="{{ request('path') }}" placeholder="例如: /api/users">
                 </div>
+                <div class="filter-group">
+                    <label>排除path</label>
+                    <input type="text" name="exclude_path" value="{{ request('exclude_path', '/demo') }}" placeholder="例如: /demo">
+                </div>
                 <div class="btn-group">
                     <button type="submit" class="btn btn-primary">筛选</button>
-                    <a href="{{ route('request_logs.index') }}" class="btn btn-secondary">清空</a>
+                    <a href="{{ route('request_logs.index') }}?exclude_path=" class="btn btn-secondary">清空</a>
                 </div>
             </form>
         </div>

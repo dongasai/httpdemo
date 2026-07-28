@@ -39,6 +39,11 @@ class HttpRequestController extends Controller
             $query->where('url', 'like', '%' . $request->path . '%');
         }
 
+        $excludePath = $request->input('exclude_path', '/demo');
+        if ($excludePath) {
+            $query->where('url', 'not like', '%' . $excludePath . '%');
+        }
+
         $requests = $query->orderBy('created_at', 'desc')->paginate(15);
 
         $stats = [
