@@ -10,8 +10,18 @@
 <body>
     <div class="container">
         <!-- 标题 -->
-        <h1>HTTP请求日志查看</h1>
-        <p class="subtitle">查看、搜索和管理所有HTTP请求记录</p>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
+            <div>
+                <h1>HTTP请求日志查看</h1>
+                <p class="subtitle">查看、搜索和管理所有HTTP请求记录</p>
+            </div>
+            @if(config('http_proxy.log_view_password'))
+            <form method="POST" action="{{ route('request_logs.logout') }}" style="margin-top:6px;">
+                @csrf
+                <button type="submit" class="btn btn-secondary">退出登录</button>
+            </form>
+            @endif
+        </div>
 
         <!-- 统计卡片 -->
         <div class="stats-grid">

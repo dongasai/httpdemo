@@ -216,6 +216,55 @@ class HttpRequestController extends Controller
         ]);
     }
 
+    /**
+     * 日志查看登录页
+     */
+    public function loginForm(Request $request)
+    {
+        $password = (string) config('http_proxy.log_view_password', '');
+
+        if ($password === '' || $request->session()->get('log_view_authenticated') === true) {
+            return redirect()->route('request_logs.index');
+        }
+
+        return view('request_logs.login');
+    }
+
+    /**
+     * 日志查看登录提交
+     */
+    public function login(Request $request)
+    {
+        $password = (string) config('http_proxy.log_view_password', '');
+
+        if ($password === '') {
+            return redirect()->route('request_logs.index');
+        }
+
+        $input = (string) $request->input('password', '');
+
+        if (! hash_equals($password, $input)) {
+            return back()
+                ->withErrors(['password' => '密码错误'])
+                ->withInput();
+        }
+
+        $request->session()->put('log_view_authenticated', true);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('request_logs.index'));
+    }
+
+    /**
+     * 退出日志查看
+     */
+    public function logout(Request $request)
+    {
+        $request->session()->forget('log_view_authenticated');
+
+        return redirect()->route('request_logs.login');
+    }
+
     private function formatHeaders(Request $request): array
     {
         $headers = [];

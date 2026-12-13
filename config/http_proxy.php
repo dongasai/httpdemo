@@ -24,4 +24,8 @@ return [
 
     'log_requests' => true,
     'log_level' => env('HTTP_PROXY_LOG_LEVEL', 'info'),
+
+    // Password required to view request logs web UI (/request_logs).
+    // Leave empty to disable password protection.
+    'log_view_password' => env('LOG_VIEW_PASSWORD', ''),
 ];

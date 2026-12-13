@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // 信任所有反向代理，使Nginx HTTPS终止后的请求能正确识别为https
         $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'log.password' => \App\Http\Middleware\LogViewPassword::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

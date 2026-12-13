@@ -48,6 +48,9 @@ services:
       - LOG_CHANNEL=stack                  # 日志通道（多通道堆叠）
       - LOG_LEVEL=debug                    # 日志级别（开发环境使用 debug）
 
+      # 请求日志查看密码（/request_logs 页面）；留空则不启用密码保护
+      - LOG_VIEW_PASSWORD=${LOG_VIEW_PASSWORD:-}
+
     # 健康检查配置
     # 确保容器正常运行，失败时自动重启
     healthcheck:
