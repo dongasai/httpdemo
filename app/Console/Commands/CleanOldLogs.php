@@ -56,7 +56,7 @@ class CleanOldLogs extends Command
     private function cleanEmptyDirectories()
     {
         $basePath = 'http_files';
-        if (!Storage::disk('local')->exists($basePath)) {
+        if (! Storage::disk('local')->exists($basePath)) {
             return;
         }
 
