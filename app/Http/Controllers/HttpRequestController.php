@@ -171,7 +171,7 @@ class HttpRequestController extends Controller
                     ];
                 })->toArray(),
                 'timestamp' => $httpRequest->created_at->toISOString(),
-            ]
+            ],
         ];
 
         return response()->json($responseData, 200, [], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
@@ -196,7 +196,7 @@ class HttpRequestController extends Controller
             'postData',
             'files',
             'response',
-            'error'
+            'error',
         ])->findOrFail($id);
 
         return view('request_logs.show', compact('httpRequest'));
