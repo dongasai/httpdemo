@@ -212,7 +212,7 @@ class HttpRequestController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => '请求记录已删除'
+            'message' => '请求记录已删除',
         ]);
     }
 

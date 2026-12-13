@@ -43,7 +43,7 @@ class CleanOldLogs extends Command
             $deletedCount++;
         }
 
-        $this->info("清理完成:");
+        $this->info('清理完成:');
         $this->info("- 删除记录数: {$deletedCount}");
         $this->info("- 删除文件数: {$deletedFilesCount}");
 
@@ -56,7 +56,7 @@ class CleanOldLogs extends Command
     private function cleanEmptyDirectories()
     {
         $basePath = 'http_files';
-        if (!Storage::disk('local')->exists($basePath)) {
+        if (! Storage::disk('local')->exists($basePath)) {
             return;
         }
 
