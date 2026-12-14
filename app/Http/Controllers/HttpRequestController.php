@@ -35,12 +35,12 @@ class HttpRequestController extends Controller
         }
 
         if ($request->has('path') && $request->path) {
-            $query->where('url', 'like', '%' . $request->path . '%');
+            $query->where('url', 'like', '%'.$request->path.'%');
         }
 
         $excludePath = $request->input('exclude_path', '/demo');
         if ($excludePath) {
-            $query->where('url', 'not like', '%' . $excludePath . '%');
+            $query->where('url', 'not like', '%'.$excludePath.'%');
         }
 
         $requests = $query->orderBy('created_at', 'desc')->paginate(15);
@@ -367,9 +367,9 @@ class HttpRequestController extends Controller
 
             foreach ($files as $file) {
                 $hash = hash_file('sha256', $file->path());
-                $storedName = Str::uuid() . '.' . $file->extension();
+                $storedName = Str::uuid().'.'.$file->extension();
                 $date = date('Y-m-d');
-                $filePath = 'http_files/' . $date;
+                $filePath = 'http_files/'.$date;
                 $fullPath = $file->storeAs($filePath, $storedName, 'local');
 
                 RequestFile::create([
