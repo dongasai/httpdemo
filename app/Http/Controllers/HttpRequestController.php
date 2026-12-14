@@ -3,16 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\HttpRequest;
-use App\Models\RequestHeader;
-use App\Models\RequestQueryParam;
-use App\Models\RequestPostData;
-use App\Models\RequestFile;
-use App\Models\RequestResponse;
 use App\Models\RequestError;
+use App\Models\RequestFile;
+use App\Models\RequestHeader;
+use App\Models\RequestPostData;
+use App\Models\RequestQueryParam;
+use App\Models\RequestResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Exception;
 
 class HttpRequestController extends Controller
 {

@@ -4,9 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\HttpRequest;
 use App\Models\RequestFile;
+use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 
 class CleanOldLogs extends Command
 {
