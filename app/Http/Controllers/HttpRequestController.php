@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\HttpRequest;
-use App\Models\RequestError;
 use App\Models\RequestFile;
 use App\Models\RequestHeader;
 use App\Models\RequestPostData;
@@ -268,10 +267,11 @@ class HttpRequestController extends Controller
     {
         $headers = [];
         foreach ($request->headers->all() as $key => $values) {
-            if (!in_array(strtolower($key), ['host', 'connection', 'content-length'])) {
+            if (! in_array(strtolower($key), ['host', 'connection', 'content-length'])) {
                 $headers[$key] = implode(', ', $values);
             }
         }
+
         return $headers;
     }
 
@@ -287,10 +287,11 @@ class HttpRequestController extends Controller
 
         $data = [];
         foreach ($request->input() as $key => $value) {
-            if (!$request->hasFile($key)) {
+            if (! $request->hasFile($key)) {
                 $data[$key] = is_array($value) ? json_encode($value) : $value;
             }
         }
+
         return $data;
     }
 
@@ -298,7 +299,7 @@ class HttpRequestController extends Controller
     {
         $files = [];
         foreach ($request->allFiles() as $fieldName => $uploadedFiles) {
-            if (!is_array($uploadedFiles)) {
+            if (! is_array($uploadedFiles)) {
                 $uploadedFiles = [$uploadedFiles];
             }
 
@@ -312,6 +313,7 @@ class HttpRequestController extends Controller
                 ];
             }
         }
+
         return $files;
     }
 
@@ -361,7 +363,7 @@ class HttpRequestController extends Controller
         }
 
         foreach ($request->allFiles() as $fieldName => $files) {
-            if (!is_array($files)) {
+            if (! is_array($files)) {
                 $files = [$files];
             }
 
