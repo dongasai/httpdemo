@@ -34,11 +34,13 @@ class InitApp extends Command
         if ($ok) {
             $this->newLine();
             $this->info('初始化完成。');
+
             return self::SUCCESS;
         }
 
         $this->newLine();
         $this->error('初始化未完全成功，请检查上面的错误信息。');
+
         return self::FAILURE;
     }
 
@@ -61,6 +63,7 @@ class InitApp extends Command
         foreach ($directories as $dir) {
             if (is_dir($dir)) {
                 $this->line("  [OK] 目录已存在: {$dir}");
+
                 continue;
             }
 
@@ -85,6 +88,7 @@ class InitApp extends Command
         $default = (string) config('database.default');
         if ($default !== 'sqlite') {
             $this->line("  [跳过] 当前数据库连接不是 sqlite（{$default}）。");
+
             return true;
         }
 
@@ -93,30 +97,36 @@ class InitApp extends Command
 
         if (file_exists($dbPath)) {
             $this->line("  [OK] SQLite 数据库文件已存在: {$dbPath}");
+
             return true;
         }
 
         $dir = dirname($dbPath);
         if (! is_dir($dir)) {
             $this->error("  [失败] SQLite 目录不存在: {$dir}");
+
             return false;
         }
 
         if (! is_writable($dir)) {
             $this->error("  [失败] SQLite 目录不可写: {$dir}");
+
             return false;
         }
 
         try {
             if (@touch($dbPath)) {
                 $this->info("  [创建] SQLite 数据库文件: {$dbPath}");
+
                 return true;
             }
 
             $this->error("  [失败] 无法创建 SQLite 数据库文件: {$dbPath}");
+
             return false;
         } catch (Throwable $e) {
             $this->error("  [失败] 创建 SQLite 数据库文件: {$e->getMessage()}");
+
             return false;
         }
     }
@@ -128,6 +138,7 @@ class InitApp extends Command
 
         if ($current !== '' && ! $force) {
             $this->line('  [OK] APP_KEY 已配置。');
+
             return true;
         }
 
@@ -144,6 +155,7 @@ class InitApp extends Command
             if (! $written) {
                 $this->error("  [失败] 无法写入 APP_KEY 到 {$envPath}");
                 $this->line("  [提示] 请手动设置环境变量 APP_KEY={$key}");
+
                 return false;
             }
             $this->info("  [创建] APP_KEY 已写入 {$envPath}");
@@ -166,7 +178,7 @@ class InitApp extends Command
                 if ($written) {
                     $this->info("  [创建] 已生成 .env 并写入 APP_KEY: {$envPath}");
                 } else {
-                    $this->warn("  [提示] .env 已创建，但 APP_KEY 写入失败。");
+                    $this->warn('  [提示] .env 已创建，但 APP_KEY 写入失败。');
                     $this->line("  [KEY] {$key}");
                 }
             } else {
@@ -199,6 +211,7 @@ class InitApp extends Command
             return file_put_contents($envPath, $content) !== false;
         } catch (Throwable $e) {
             $this->error("  [失败] 写入 .env: {$e->getMessage()}");
+
             return false;
         }
     }
@@ -209,15 +222,18 @@ class InitApp extends Command
             DB::connection()->getPdo();
         } catch (Throwable $e) {
             $this->error("  [失败] 数据库未连接，无法执行迁移: {$e->getMessage()}");
+
             return false;
         }
 
         try {
             $this->info('  [执行] php artisan migrate --force');
             $exitCode = Artisan::call('migrate', ['--force' => true], $this->output);
+
             return $exitCode === 0;
         } catch (Throwable $e) {
             $this->error("  [失败] 迁移执行失败: {$e->getMessage()}");
+
             return false;
         }
     }
