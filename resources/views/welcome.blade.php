@@ -188,6 +188,9 @@ curl -X POST "http://httpdemo.l4107.xiaobei.fun/api/proxy" \
                 <div class="cta-hint">
                     或向任意路径发送HTTP请求，系统将自动记录
                 </div>
+                <div class="cta-hint" style="margin-top: 10px;">
+                    新环境部署？先打开 <a href="{{ route('setup.index') }}" style="color: #3b82f6;">安装/初始化检测</a>
+                </div>
             </div>
         </div>
 
