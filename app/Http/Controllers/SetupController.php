@@ -30,6 +30,22 @@ class SetupController extends Controller
      */
     public function initialize(Request $request)
     {
+        $checks = $this->checks();
+        $allOk = collect($checks)->every(fn ($c) => $c['ok']);
+        if ($allOk) {
+            return response()->view('setup.index', [
+                'checks' => $checks,
+                'allOk' => true,
+                'initResult' => [
+                    [
+                        'title' => '初始化',
+                        'ok' => false,
+                        'messages' => ['当前环境检查已全部通过，网页端不允许重复初始化。'],
+                    ],
+                ],
+            ]);
+        }
+
         $results = [];
 
         // 1. 创建必要目录（不做 chown/chmod，权限由用户自行处理）

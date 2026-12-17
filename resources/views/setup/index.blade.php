@@ -65,23 +65,33 @@
             <div class="section">
                 <h2 class="section-title">执行初始化</h2>
                 <div class="action-box">
-                    <p class="action-desc">
-                        将尝试执行以下操作（<strong>不会修改权限</strong>）：
-                    </p>
-                    <ul class="action-list">
-                        <li>创建缺失的存储目录（<code>storage/*</code>、<code>bootstrap/cache</code>）</li>
-                        <li>当使用 SQLite 且数据库文件不存在时，创建空的数据库文件</li>
-                        <li>执行数据库迁移（<code>php artisan migrate --force</code>）</li>
-                    </ul>
-                    <p class="action-note">
-                        权限问题请自行处理；镜像构建时已设置 <code>storage</code> / <code>bootstrap/cache</code> 的默认权限，运行时不在此处自动修改。
-                    </p>
-                    <form method="POST" action="{{ route('setup.initialize') }}" class="action-form">
-                        @csrf
-                        <button type="submit" class="btn-primary">执行初始化</button>
-                        <a href="{{ route('setup.index') }}" class="btn-secondary">重新检测</a>
-                        <a href="{{ route('home') }}" class="btn-link">返回首页</a>
-                    </form>
+                    @if($allOk)
+                        <p class="action-desc action-desc-ok">
+                            <strong>环境检查已全部通过，已完成初始化。</strong>为避免误操作，网页端不允许重复初始化。
+                        </p>
+                        <div class="action-form">
+                            <a href="{{ route('setup.index') }}" class="btn-secondary">重新检测</a>
+                            <a href="{{ route('home') }}" class="btn-link">返回首页</a>
+                        </div>
+                    @else
+                        <p class="action-desc">
+                            将尝试执行以下操作（<strong>不会修改权限</strong>）：
+                        </p>
+                        <ul class="action-list">
+                            <li>创建缺失的存储目录（<code>storage/*</code>、<code>bootstrap/cache</code>）</li>
+                            <li>当使用 SQLite 且数据库文件不存在时，创建空的数据库文件</li>
+                            <li>执行数据库迁移（<code>php artisan migrate --force</code>）</li>
+                        </ul>
+                        <p class="action-note">
+                            权限问题请自行处理；镜像构建时已设置 <code>storage</code> / <code>bootstrap/cache</code> 的默认权限，运行时不在此处自动修改。
+                        </p>
+                        <form method="POST" action="{{ route('setup.initialize') }}" class="action-form">
+                            @csrf
+                            <button type="submit" class="btn-primary">执行初始化</button>
+                            <a href="{{ route('setup.index') }}" class="btn-secondary">重新检测</a>
+                            <a href="{{ route('home') }}" class="btn-link">返回首页</a>
+                        </form>
+                    @endif
                 </div>
             </div>
 

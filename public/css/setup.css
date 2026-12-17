@@ -351,3 +351,12 @@ code {
         margin-left: 0;
     }
 }
+
+.action-desc-ok {
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
