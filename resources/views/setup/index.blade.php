@@ -88,9 +88,10 @@
             <div class="section section-muted">
                 <h2 class="section-title">部署提示</h2>
                 <ul class="tips-list">
-                    <li><code>APP_KEY</code> 必须通过环境变量或 <code>.env</code> 配置，初始化不会自动生成。</li>
+                    <li><code>APP_KEY</code> 必须通过环境变量或 <code>.env</code> 配置；命令行初始化可自动生成（见下方命令）。</li>
                     <li>Docker 部署时只挂载 <code>/var/www/html/storage</code> 一个目录，用于持久化数据库与上传文件。</li>
-                    <li>使用空的命名卷首次启动时，会沿用镜像内的 <code>storage</code> 目录结构与权限；启动后在本页执行一次“初始化”完成建库/迁移即可。</li>
+                    <li>使用空的命名卷首次启动时，会沿用镜像内的 <code>storage</code> 目录结构与权限；启动后执行一次初始化即可。</li>
+                    <li>命令行初始化：<code>php artisan app:init</code>（Docker：<code>docker compose exec web php artisan app:init</code>）。</li>
                 </ul>
             </div>
         </div>
